@@ -1,0 +1,18 @@
+# Default postprocess configuration
+run_dir: ""
+pipeline: ""
+organism: ""
+output_root: ""
+scratch: ""
+modules:
+  peaks: true
+  bigwig: true
+  fragment_qc: true
+  hic: false
+  merged_replicates: true
+  report: true
+  manifests: true
+  publish: false
+merge_strategy: "union"
+canonical_chroms: "ucsc"
+publish_root: ""

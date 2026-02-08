@@ -1,0 +1,7 @@
+# Template for a BED overlap bundle
+name: "example_bundle"
+inputs:
+  peaks_bed_gz: ""
+  peaks_tbi: ""
+output:
+  bundle_dir: ""

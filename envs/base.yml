@@ -1,0 +1,10 @@
+name: ngs-postprocess
+channels:
+  - conda-forge
+  - bioconda
+  - defaults
+dependencies:
+  - python=3.10
+  - snakemake-minimal
+  - pandas
+  - pyyaml

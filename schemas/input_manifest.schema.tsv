@@ -1,0 +1,3 @@
+# Expected nfcore-runner manifest.tsv columns
+# Minimal required columns: run_id, pipeline, sample_id
+run_id	pipeline	organism	sample_id	replicate	condition	fastq_1	fastq_2	bam	bai	bigwig	peaks	counts	qc_report	multiqc_report

@@ -1,0 +1,8 @@
+jobs: 200
+use-conda: true
+printshellcmds: true
+rerun-incomplete: true
+keep-going: true
+latency-wait: 120
+cluster-config: "cluster.yaml"
+cluster: "sbatch --time={cluster.time} --cpus-per-task={threads} --mem={cluster.mem} --partition={cluster.partition} --account={cluster.account}"

@@ -1,0 +1,15 @@
+pipeline: cutandrun
+peak_extensions:
+  - ".narrowPeak"
+  - ".broadPeak"
+  - ".bed"
+  - ".bed.gz"
+bigwig_extensions:
+  - ".bw"
+  - ".bigwig"
+bam_extensions:
+  - ".bam"
+name_contains:
+  peaks: ["peak", "peaks"]
+  bigwig: ["bigwig", "bw"]
+  bam: ["bam"]

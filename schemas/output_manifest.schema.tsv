@@ -1,0 +1,3 @@
+# ngs-postprocess output manifest schema
+# Leave values blank if an artifact is not present
+run_id	pipeline	organism	sample_id	replicate	condition	standardized_bigwig	standardized_peaks_bed	standardized_peaks_bed_gz	standardized_peaks_tbi	merged_replicate_bed_gz	merged_replicate_tbi	fragment_qc_table	fragment_qc_summary	hic_contact_map	hic_qc_table	hic_multiqc_report	postprocess_report	provenance_json

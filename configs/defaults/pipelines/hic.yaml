@@ -1,0 +1,7 @@
+pipeline: hic
+hic_extensions:
+  - ".hic"
+  - ".cool"
+  - ".mcool"
+name_contains:
+  hic: ["hic", "cool"]

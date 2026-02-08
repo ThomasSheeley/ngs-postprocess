@@ -1,0 +1,2 @@
+run_id	pipeline	organism	sample_id	replicate	condition	fastq_1	fastq_2	bam	bai	bigwig	peaks	counts	qc_report	multiqc_report
+run001	nf-core/cutandrun	human	sample_A	1	condition_A	/path/to/sample_A_R1.fastq.gz	/path/to/sample_A_R2.fastq.gz							

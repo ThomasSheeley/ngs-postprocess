@@ -1,0 +1,100 @@
+import csv
+import os
+import json
+from pathlib import Path
+
+REPO_ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+
+RUN_DIR = config.get("run_dir", "")
+if not RUN_DIR:
+    raise ValueError("config.run_dir is required")
+RUN_DIR = os.path.abspath(RUN_DIR)
+
+PIPELINE = config.get("pipeline", "")
+if not PIPELINE:
+    raise ValueError("config.pipeline is required")
+
+ORGANISM = config.get("organism", config.get("build", "unknown"))
+
+OUTPUT_ROOT = config.get("output_root") or os.path.join(RUN_DIR, "results", "postprocess")
+OUTPUT_ROOT = os.path.abspath(OUTPUT_ROOT)
+
+INPUT_MANIFEST = config.get("input_manifest") or os.path.join(RUN_DIR, "results", "manifest.tsv")
+RUN_MANIFEST = os.path.join(RUN_DIR, "logs", "run_manifest.json")
+PIPELINE_CONFIG = os.path.join(REPO_ROOT, "configs", "defaults", "pipelines", f"{PIPELINE}.yaml")
+
+MODULES = config.get("modules", {})
+MODULES.setdefault("peaks", True)
+MODULES.setdefault("bigwig", True)
+MODULES.setdefault("fragment_qc", True)
+MODULES.setdefault("hic", False)
+MODULES.setdefault("merged_replicates", True)
+MODULES.setdefault("report", True)
+MODULES.setdefault("manifests", True)
+MODULES.setdefault("publish", False)
+
+DO_PUBLISH = bool(config.get("publish", False) or MODULES.get("publish", False))
+
+ARTIFACTS_DIR = os.path.join(OUTPUT_ROOT, "artifacts")
+QC_DIR = os.path.join(OUTPUT_ROOT, "qc")
+MANIFESTS_DIR = os.path.join(OUTPUT_ROOT, "manifests")
+LOGS_DIR = os.path.join(OUTPUT_ROOT, "logs")
+
+for d in (ARTIFACTS_DIR, QC_DIR, MANIFESTS_DIR, LOGS_DIR):
+    os.makedirs(d, exist_ok=True)
+
+samples = []
+rows = []
+with open(INPUT_MANIFEST, "r", encoding="utf-8", newline="") as handle:
+    reader = csv.DictReader(handle, delimiter="\t")
+    for row in reader:
+        sample_id = (row.get("sample_id") or "").strip()
+        if not sample_id:
+            continue
+        rows.append(row)
+        samples.append(sample_id)
+
+SAMPLES = sorted(set(samples))
+
+condition_map = {}
+for row in rows:
+    condition = (row.get("condition") or "unknown").strip()
+    sample_id = (row.get("sample_id") or "").strip()
+    if not sample_id:
+        continue
+    condition_map.setdefault(condition, []).append(sample_id)
+
+CONDITIONS = sorted(condition_map.keys())
+
+INFERRED_INPUTS = os.path.join(MANIFESTS_DIR, "inferred_inputs.tsv")
+OUTPUT_MANIFEST = os.path.join(MANIFESTS_DIR, "output_manifest.tsv")
+PROVENANCE_JSON = os.path.join(MANIFESTS_DIR, "provenance.json")
+REPORT_MD = os.path.join(MANIFESTS_DIR, "postprocess_report.md")
+
+include: os.path.join(REPO_ROOT, "workflow", "rules", "common.smk")
+include: os.path.join(REPO_ROOT, "workflow", "rules", "manifests.smk")
+include: os.path.join(REPO_ROOT, "workflow", "rules", "peaks.smk")
+include: os.path.join(REPO_ROOT, "workflow", "rules", "bigwig.smk")
+include: os.path.join(REPO_ROOT, "workflow", "rules", "fragment_qc.smk")
+include: os.path.join(REPO_ROOT, "workflow", "rules", "hic.smk")
+include: os.path.join(REPO_ROOT, "workflow", "rules", "merged_replicates.smk")
+include: os.path.join(REPO_ROOT, "workflow", "rules", "report.smk")
+include: os.path.join(REPO_ROOT, "workflow", "rules", "publish.smk")
+
+rule all:
+    input:
+        OUTPUT_MANIFEST,
+        PROVENANCE_JSON,
+        REPORT_MD if MODULES.get("report") else [],
+        [peaks_bed_path(s) for s in SAMPLES] if MODULES.get("peaks") else [],
+        [peaks_bed_gz_path(s) for s in SAMPLES] if MODULES.get("peaks") else [],
+        [peaks_tbi_path(s) for s in SAMPLES] if MODULES.get("peaks") else [],
+        [bigwig_path(s) for s in SAMPLES] if MODULES.get("bigwig") else [],
+        os.path.join(QC_DIR, "fragment_qc.tsv") if MODULES.get("fragment_qc") else [],
+        os.path.join(QC_DIR, "fragment_qc_summary.tsv") if MODULES.get("fragment_qc") else [],
+        [merged_bed_gz_path(c) for c in CONDITIONS] if MODULES.get("merged_replicates") else [],
+        [merged_tbi_path(c) for c in CONDITIONS] if MODULES.get("merged_replicates") else [],
+        os.path.join(QC_DIR, "hic_qc.tsv") if MODULES.get("hic") else [],
+        os.path.join(QC_DIR, "hic_multiqc_report.txt") if MODULES.get("hic") else [],
+        os.path.join(HIC_DIR, "contacts.done") if MODULES.get("hic") else [],
+        os.path.join(LOGS_DIR, "publish.done") if DO_PUBLISH else [],

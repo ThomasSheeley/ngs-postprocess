@@ -1,0 +1,18 @@
+# Copy and edit this config for a run
+run_dir: "__RUN_DIR__"
+pipeline: "__PIPELINE__"
+organism: "__ORGANISM__"
+output_root: ""
+scratch: ""
+modules:
+  peaks: true
+  bigwig: true
+  fragment_qc: true
+  hic: false
+  merged_replicates: true
+  report: true
+  manifests: true
+  publish: false
+merge_strategy: "union"
+canonical_chroms: "ucsc"
+publish_root: ""

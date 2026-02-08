@@ -1,0 +1,38 @@
+# Snakemake
+.snakemake/
+work/
+
+# Outputs and run directories
+results/
+postprocess/
+logs/
+run*/
+
+# Caches
+cache/
+.tmp/
+
+# Bio data formats
+*.bam
+*.bai
+*.cram
+*.crai
+*.bw
+*.bigWig
+*.bed
+*.bed.gz
+*.vcf
+*.vcf.gz
+*.tbi
+*.csi
+*.fastq
+*.fastq.gz
+*.fq
+*.fq.gz
+*.cool
+*.hic
+*.mcool
+
+# Local temp files
+*.tmp
+*.log
